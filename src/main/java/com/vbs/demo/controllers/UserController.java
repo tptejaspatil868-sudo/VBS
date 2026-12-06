@@ -2,6 +2,7 @@ package com.vbs.demo.controllers;
 
 import com.vbs.demo.dto.DisplayDto;
 import com.vbs.demo.dto.LoginDto;
+import com.vbs.demo.dto.PersonalInfoDto;
 import com.vbs.demo.dto.UpdateDto;
 import com.vbs.demo.models.History;
 import com.vbs.demo.models.Transactions;
@@ -12,6 +13,7 @@ import com.vbs.demo.repositories.UserRepo;
 import org.hibernate.sql.Update;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -159,5 +161,27 @@ public class UserController
     public List<History> giveHistory()
     {
         return historyRepo.findAll();
+    }
+
+
+    @GetMapping("/personal-info/{id}")
+    public ResponseEntity<?> getPersonalInfo(@PathVariable int id) {
+
+        User user = userRepo.findById(id).orElse(null);
+
+        if (user == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        PersonalInfoDto dto = new PersonalInfoDto(
+                user.getId(),
+                user.getUsername(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole(),
+                user.getBalance()
+        );
+
+        return ResponseEntity.ok(dto);
     }
 }

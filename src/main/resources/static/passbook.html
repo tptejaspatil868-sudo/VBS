@@ -250,6 +250,9 @@
                     <div class="transaction-amount">${sign}₹${t.amount.toFixed(2)}</div>
                     <div class="balance-display">Balance ₹${t.currBalance.toFixed(2)}</div>
                 </div>
+                <button type="button" onclick="downloadReceipt(this)" data-id="${t.id}">
+    Download Receipt
+</button>
             </div>`;
         }).join('');
 
@@ -265,6 +268,20 @@
     window.onload=()=>{
         getUserIdFromURL();
         loadPassbook();
+    }
+    function downloadReceipt(button) {
+
+        const userId = localStorage.getItem("userId");
+        const transactionId = button.getAttribute("data-id");
+
+        if (!userId || !transactionId) {
+            alert("User ID or Transaction ID not found!");
+            return;
+        }
+
+        window.location.href =
+            "receipt.html?userId=" + userId +
+            "&transactionId=" + transactionId;
     }
 </script>
 </body>

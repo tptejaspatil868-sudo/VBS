@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Complaints - VBS</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #5149bd;
+        }
+
+        h2 {
+            color: #5149bd;
+            margin-top: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 7px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .submit-button, .back-button {
+            width: 100%;
+            margin-top: 18px;
+        }
+
+        .complaint {
+            border: 1px solid #ddd;
+            border-left: 5px solid #667eea;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .complaint h3 {
+            color: #5149bd;
+            margin-top: 0;
+        }
+
+        .date {
+            color: #777;
+            font-size: 12px;
+        }
+
+        .reply {
+            background: #f0f2ff;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>VBS Customer Complaints</h1>
+
+    <p style="text-align:center;color:#555;">
+        Submit your complaint and track its status.
+    </p>
+
+    <p><b>Customer ID:</b> <span id="userId">-</span></p>
+
+    <h2>Submit New Complaint</h2>
+
+    <form id="complaintForm">
+
+        <label>Complaint Subject</label>
+
+        <input type="text"
+               id="subject"
+               maxlength="150"
+               required
+               placeholder="Enter complaint subject">
+
+        <label>Complaint Description</label>
+
+        <textarea id="description"
+                  maxlength="2000"
+                  required
+                  placeholder="Explain your issue"></textarea>
+
+        <button type="submit" class="submit-button">
+            Submit Complaint
+        </button>
+
+    </form>
+
+    <p id="result" class="message"></p>
+
+    <hr>
+
+    <h2>My Complaints</h2>
+
+    <div id="complaintList"></div>
+
+    <p id="emptyMessage" class="empty"></p>
+
+    <button class="back-button"
+            onclick="window.location.href='dashboard.html'">
+        Back to Dashboard
+    </button>
+
+</div>
+
+<script>
+
+    const API_URL = "http://localhost:8081";
+    const userId = localStorage.getItem("userId");
+
+    document.getElementById("userId").textContent = userId || "-";
+
+    async function loadComplaints() {
+
+        const list = document.getElementById("complaintList");
+        const empty = document.getElementById("emptyMessage");
+
+        if (!userId) {
+            showMessage("Please login again.", "error");
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                API_URL + "/complaints/" + encodeURIComponent(userId)
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load complaints.");
+            }
+
+            const complaints = await response.json();
+
+            list.innerHTML = "";
+
+            if (complaints.length === 0) {
+                empty.textContent = "You have not submitted any complaints.";
+                return;
+            }
+
+            empty.textContent = "";
+
+            complaints.forEach(function(c) {
+
+                const card = document.createElement("div");
+                card.className = "complaint";
+
+                const heading = document.createElement("h3");
+                heading.textContent = "Complaint #" + c.id + " - " + c.subject;
+
+                const description = document.createElement("p");
+                description.textContent = c.description;
+
+                const status = document.createElement("p");
+                status.className = "status";
+                status.textContent = "Status: " + c.status.replace("_", " ");
+
+                const date = document.createElement("p");
+                date.className = "date";
+
+                const dateValue = new Date(c.createdAt);
+
+                date.textContent = isNaN(dateValue.getTime())
+                    ? "Date not available"
+                    : "Submitted: " + dateValue.toLocaleString();
+
+                card.appendChild(heading);
+                card.appendChild(description);
+                card.appendChild(status);
+                card.appendChild(date);
+
+                if (c.adminReply) {
+
+                    const reply = document.createElement("div");
+                    reply.className = "reply";
+
+                    const replyTitle = document.createElement("b");
+                    replyTitle.textContent = "Admin Response";
+
+                    const replyText = document.createElement("p");
+                    replyText.textContent = c.adminReply;
+
+                    reply.appendChild(replyTitle);
+                    reply.appendChild(replyText);
+
+                    card.appendChild(reply);
+                }
+
+                list.appendChild(card);
+
+            });
+
+        } catch (e) {
+            showMessage(e.message, "error");
+        }
+    }
+
+    document.getElementById("complaintForm")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            if (!userId) {
+                showMessage("Please login again.", "error");
+                return;
+            }
+
+            const data = {
+                subject: document.getElementById("subject").value.trim(),
+                description: document.getElementById("description").value.trim()
+            };
+
+            if (!data.subject || !data.description) {
+                showMessage("Please fill in all fields.", "error");
+                return;
+            }
+
+            try {
+
+                const response = await fetch(
+                    API_URL + "/complaints/" + encodeURIComponent(userId),
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(data)
+                    }
+                );
+
+                const message = await response.text();
+
+                if (!response.ok) {
+                    throw new Error(message || "Complaint submission failed.");
+                }
+
+                showMessage(message, "success");
+
+                document.getElementById("complaintForm").reset();
+
+                await loadComplaints();
+
+            } catch (e) {
+                showMessage(e.message, "error");
+            }
+        });
+
+    function showMessage(message, type) {
+
+        const result = document.getElementById("result");
+
+        result.textContent = message;
+        result.className = "message " + type;
+    }
+
+    loadComplaints();
+
+</script>
+
+</body>
+</html>

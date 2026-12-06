@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Account Statement</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #173b68;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        input {
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            background: #173b68;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #24558d;
+        }
+
+        .download {
+            background: #16834a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 11px;
+            text-align: center;
+        }
+
+        th {
+            background: #173b68;
+            color: white;
+        }
+
+        .message {
+            margin-top: 15px;
+            color: #c0392b;
+        }
+
+        .statement-heading {
+            display: none;
+            text-align: center;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 10px;
+            }
+
+            .filters, .message, .back-button {
+                display: none !important;
+            }
+
+            .statement-heading {
+                display: block;
+            }
+
+            table {
+                font-size: 11px;
+            }
+
+            th {
+                background: #ddd !important;
+                color: black !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Account Statement</h2>
+
+    <div class="statement-heading">
+        <h3>VIRTUAL BANKING SYSTEM</h3>
+        <p>Customer ID: <span id="customerId"></span></p>
+        <p>Period: <span id="statementPeriod"></span></p>
+    </div>
+
+    <div class="filters">
+
+        <div>
+            <label>From Date</label>
+            <input type="date" id="fromDate">
+        </div>
+
+        <div>
+            <label>To Date</label>
+            <input type="date" id="toDate">
+        </div>
+
+        <button onclick="loadStatement()">View Statement</button>
+
+        <button class="download" onclick="downloadStatement()">
+            Download PDF
+        </button>
+
+        <button class="back-button"
+                onclick="window.location.href='dashboard.html'">
+            Back
+        </button>
+
+    </div>
+
+    <p class="message" id="message"></p>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Transaction ID</th>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Debit (₹)</th>
+            <th>Credit (₹)</th>
+            <th>Balance (₹)</th>
+        </tr>
+        </thead>
+
+        <tbody id="statementBody"></tbody>
+    </table>
+
+    <h3 id="totalTransactions">Total Transactions: 0</h3>
+
+</div>
+
+<script>
+
+    const userId = localStorage.getItem("userId");
+
+    document.getElementById("customerId").textContent =
+        userId || "Not available";
+
+    // Set default dates to the current month
+    const today = new Date();
+    const firstDay = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        1
+    );
+
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return year + "-" + month + "-" + day;
+    }
+
+    document.getElementById("fromDate").value =
+        formatDate(firstDay);
+
+    document.getElementById("toDate").value =
+        formatDate(today);
+
+    let statementLoaded = false;
+
+    async function loadStatement() {
+
+        const fromDate =
+            document.getElementById("fromDate").value;
+
+        const toDate =
+            document.getElementById("toDate").value;
+
+        const body =
+            document.getElementById("statementBody");
+
+        const message =
+            document.getElementById("message");
+
+        body.innerHTML = "";
+        message.textContent = "";
+        statementLoaded = false;
+
+        if (!userId) {
+            message.textContent = "Please login again.";
+            return;
+        }
+
+        if (!fromDate || !toDate) {
+            message.textContent = "Please select both dates.";
+            return;
+        }
+
+        if (toDate < fromDate) {
+            message.textContent =
+                "To Date cannot be before From Date.";
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                `/account-statement/${encodeURIComponent(userId)}?fromDate=${encodeURIComponent(fromDate)}&toDate=${encodeURIComponent(toDate)}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load statement.");
+            }
+
+            const transactions = await response.json();
+
+            document.getElementById("statementPeriod").textContent =
+                fromDate + " to " + toDate;
+
+            if (transactions.length === 0) {
+                message.textContent =
+                    "No transactions found for this date range.";
+                document.getElementById("totalTransactions")
+                    .textContent = "Total Transactions: 0";
+                return;
+            }
+
+            transactions.forEach(t => {
+
+                const description = t.description || "";
+                const lowerDescription = description.toLowerCase();
+
+                let debit = 0;
+                let credit = 0;
+
+                if (
+                    lowerDescription.includes("withdrawal") ||
+                    lowerDescription.includes("sent to")
+                ) {
+                    debit = t.amount;
+                } else {
+                    credit = t.amount;
+                }
+
+                const row = document.createElement("tr");
+
+                const values = [
+                    t.id,
+                    t.date ? t.date.replace("T", " ") : "",
+                    description,
+                    debit.toFixed(2),
+                    credit.toFixed(2),
+                    Number(t.currBalance).toFixed(2)
+                ];
+
+                values.forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                body.appendChild(row);
+
+            });
+
+            document.getElementById("totalTransactions")
+                .textContent =
+                "Total Transactions: " + transactions.length;
+
+            statementLoaded = true;
+
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    }
+
+    function downloadStatement() {
+
+        if (!statementLoaded) {
+            alert("Please view the account statement first.");
+            return;
+        }
+
+        window.print();
+    }
+
+    if (!userId) {
+        document.getElementById("message").textContent =
+            "User ID not found. Please login again.";
+    } else {
+        loadStatement();
+    }
+
+</script>
+
+</body>
+</html>

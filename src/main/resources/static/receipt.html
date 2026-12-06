@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>VBS Transaction Receipt</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef1f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .receipt {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.12);
+        }
+
+        h1, h3, .success {
+            text-align: center;
+        }
+
+        h1 {
+            color: #5149bd;
+            margin-bottom: 5px;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+
+        .line {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .line span:last-child {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 6px;
+            background: #5149bd;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #39328f;
+        }
+
+        #error {
+            color: red;
+            text-align: center;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .receipt {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+
+            button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="receipt">
+
+    <h1>VBS</h1>
+    <h3>Virtual Banking System</h3>
+    <h3>TRANSACTION RECEIPT</h3>
+
+    <p class="success" id="status">Loading receipt...</p>
+    <p id="error"></p>
+
+    <div class="line">
+        <span>Transaction ID</span>
+        <span id="tid">-</span>
+    </div>
+
+    <div class="line">
+        <span>User ID</span>
+        <span id="uid">-</span>
+    </div>
+
+    <div class="line">
+        <span>Description</span>
+        <span id="description">-</span>
+    </div>
+
+    <div class="line">
+        <span>Amount</span>
+        <span id="amount">-</span>
+    </div>
+
+    <div class="line">
+        <span>Available Balance</span>
+        <span id="balance">-</span>
+    </div>
+
+    <div class="line">
+        <span>Date and Time</span>
+        <span id="date">-</span>
+    </div>
+
+    <button id="downloadBtn" onclick="window.print()" style="display:none">
+        Download / Print Receipt
+    </button>
+
+    <button onclick="history.back()">
+        Back
+    </button>
+
+</div>
+
+<script>
+
+    const API_URL = "http://localhost:8081";
+
+    async function loadReceipt() {
+
+        const params = new URLSearchParams(window.location.search);
+
+        const userId = params.get("userId");
+        const transactionId = params.get("transactionId");
+
+        const loggedInUserId = localStorage.getItem("userId");
+
+        if (!userId || !transactionId || userId !== loggedInUserId) {
+            document.getElementById("status").textContent = "";
+            document.getElementById("error").textContent =
+                "Invalid user or transaction.";
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                API_URL + "/receipt/" + userId + "/" + transactionId
+            );
+
+            if (!response.ok) {
+                throw new Error("Receipt not found or access denied.");
+            }
+
+            const t = await response.json();
+
+            document.getElementById("tid").textContent = t.id;
+            document.getElementById("uid").textContent = t.userId;
+            document.getElementById("description").textContent = t.description;
+            document.getElementById("amount").textContent =
+                "\u20B9 " + Number(t.amount).toFixed(2);
+
+            document.getElementById("balance").textContent =
+                "\u20B9 " + Number(t.currBalance).toFixed(2);
+
+            let transactionDate = t.date;
+
+            if (Array.isArray(transactionDate)) {
+                transactionDate = new Date(
+                    transactionDate[0],
+                    transactionDate[1] - 1,
+                    transactionDate[2],
+                    transactionDate[3] || 0,
+                    transactionDate[4] || 0,
+                    transactionDate[5] || 0
+                );
+            } else {
+                transactionDate = new Date(transactionDate);
+            }
+
+            document.getElementById("date").textContent =
+                isNaN(transactionDate.getTime())
+                    ? "Not available"
+                    : transactionDate.toLocaleString();
+
+            document.getElementById("status").textContent =
+                "Transaction Details";
+
+            document.getElementById("downloadBtn").style.display = "block";
+
+        }
+        catch (error) {
+
+            document.getElementById("status").textContent = "";
+            document.getElementById("error").textContent = error.message;
+
+        }
+    }
+
+    loadReceipt();
+
+</script>
+
+</body>
+</html>

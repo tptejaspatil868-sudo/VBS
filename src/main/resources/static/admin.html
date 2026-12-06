@@ -714,6 +714,16 @@
             <button class="btn-add-user" onclick="openAddUserModal()">
                 ➕ Add New User
             </button>
+            <button type="button"
+                    onclick="openComplaintsPage()"
+                    style="padding:12px 20px;
+               border:0;
+               border-radius:8px;
+               color:white;
+               background:linear-gradient(135deg,#667eea,#764ba2);
+               cursor:pointer;">
+                Customer Complaints
+            </button>
         </div>
 
         <div class="stats-grid">
@@ -1288,6 +1298,19 @@
             });
         }
     });
+    function openComplaintsPage() {
+
+        const params = new URLSearchParams(window.location.search);
+        const adminId = params.get("id");
+
+        if (!adminId) {
+            alert("Admin ID not found. Please login again.");
+            return;
+        }
+
+        window.location.href =
+            "admin-complaints.html?id=" + encodeURIComponent(adminId);
+    }
 </script>
 </body>
 </html>

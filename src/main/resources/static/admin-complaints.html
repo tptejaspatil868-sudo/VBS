@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Complaints - VBS Admin</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            color: #5149bd;
+            text-align: center;
+        }
+
+        .complaint {
+            border: 1px solid #ddd;
+            border-left: 5px solid #667eea;
+            border-radius: 8px;
+            padding: 18px;
+            margin-top: 18px;
+            overflow-wrap: anywhere;
+        }
+
+        .complaint h3 {
+            color: #5149bd;
+            margin-top: 0;
+        }
+
+        .date {
+            color: #777;
+            font-size: 12px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        select, textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 11px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        textarea {
+            height: 85px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 11px 16px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            cursor: pointer;
+        }
+
+        .back-button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+        }
+
+        .message {
+            text-align: center;
+            margin: 12px;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>VBS Admin - Customer Complaints</h1>
+
+    <p style="text-align:center;color:#555;">
+        View complaints, respond to customers and update complaint status.
+    </p>
+
+    <p id="result" class="message"></p>
+
+    <div id="complaintList"></div>
+
+    <p id="emptyMessage" class="empty"></p>
+
+    <button class="back-button" onclick="goBack()">
+        Back to Admin Dashboard
+    </button>
+
+</div>
+
+<script>
+
+    const API_URL = "http://localhost:8081";
+
+    const params = new URLSearchParams(window.location.search);
+    const adminId = params.get("id");
+
+    async function loadComplaints() {
+
+        const list = document.getElementById("complaintList");
+        const empty = document.getElementById("emptyMessage");
+
+        if (!adminId) {
+            showMessage("Admin ID not found. Please login again.", "error");
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                API_URL + "/admin/complaints/" + encodeURIComponent(adminId)
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load complaints. Check admin access.");
+            }
+
+            const complaints = await response.json();
+
+            list.innerHTML = "";
+
+            if (complaints.length === 0) {
+                empty.textContent = "No customer complaints found.";
+                return;
+            }
+
+            empty.textContent = "";
+
+            complaints.forEach(function(c) {
+
+                const card = document.createElement("div");
+                card.className = "complaint";
+
+                const heading = document.createElement("h3");
+                heading.textContent = "Complaint #" + c.id + " - " + c.subject;
+
+                const customer = document.createElement("p");
+                customer.textContent = "Customer ID: " + c.userId;
+
+                const description = document.createElement("p");
+                description.textContent = c.description;
+
+                const date = document.createElement("p");
+                date.className = "date";
+
+                const dateValue = new Date(c.createdAt);
+
+                date.textContent = isNaN(dateValue.getTime())
+                    ? "Date not available"
+                    : "Submitted: " + dateValue.toLocaleString();
+
+                const statusLabel = document.createElement("label");
+                statusLabel.textContent = "Complaint Status";
+
+                const status = document.createElement("select");
+
+                ["OPEN", "IN_PROGRESS", "RESOLVED"].forEach(function(value) {
+
+                    const option = document.createElement("option");
+                    option.value = value;
+                    option.textContent = value.replace("_", " ");
+
+                    if (c.status === value) {
+                        option.selected = true;
+                    }
+
+                    status.appendChild(option);
+                });
+
+                const replyLabel = document.createElement("label");
+                replyLabel.textContent = "Admin Reply";
+
+                const reply = document.createElement("textarea");
+                reply.maxLength = 2000;
+                reply.placeholder = "Write your response here";
+                reply.value = c.adminReply || "";
+
+                const saveButton = document.createElement("button");
+                saveButton.textContent = "Update Complaint";
+
+                saveButton.onclick = function() {
+
+                    updateComplaint(c.id, status.value, reply.value);
+                };
+
+                card.appendChild(heading);
+                card.appendChild(customer);
+                card.appendChild(description);
+                card.appendChild(date);
+                card.appendChild(statusLabel);
+                card.appendChild(status);
+                card.appendChild(replyLabel);
+                card.appendChild(reply);
+                card.appendChild(saveButton);
+
+                list.appendChild(card);
+
+            });
+
+        } catch (e) {
+            showMessage(e.message, "error");
+        }
+    }
+
+    async function updateComplaint(complaintId, status, adminReply) {
+
+        try {
+
+            const response = await fetch(
+                API_URL + "/admin/complaints/" +
+                encodeURIComponent(adminId) + "/" + complaintId,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        status: status,
+                        adminReply: adminReply
+                    })
+                }
+            );
+
+            const message = await response.text();
+
+            if (!response.ok) {
+                throw new Error(message || "Unable to update complaint.");
+            }
+
+            showMessage(message, "success");
+
+            await loadComplaints();
+
+        } catch (e) {
+            showMessage(e.message, "error");
+        }
+    }
+
+    function showMessage(message, type) {
+
+        const result = document.getElementById("result");
+
+        result.textContent = message;
+        result.className = "message " + type;
+    }
+
+    function goBack() {
+
+        if (!adminId) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        window.location.href =
+            "admin.html?id=" + encodeURIComponent(adminId);
+    }
+
+    loadComplaints();
+
+</script>
+
+</body>
+</html>

@@ -228,11 +228,19 @@
                 localStorage.setItem("role", role);
 
                 setTimeout(() => {
+
                     if (role === "admin") {
-                        window.location.href = `admin.html?id=${result}`;
+
+                        window.location.href =
+                            `admin.html?id=${encodeURIComponent(result)}&v=${Date.now()}`;
+
                     } else {
-                        window.location.href = `dashboard.html?id=${result}`;
+
+                        window.location.href =
+                            `dashboard.html?id=${encodeURIComponent(result)}&v=${Date.now()}`;
+
                     }
+
                 }, 800);
 
             } else {

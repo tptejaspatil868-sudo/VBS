@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Mini Statement - VBS</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #5149bd;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .details {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #555;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #5149bd;
+            color: white;
+            padding: 13px;
+            text-align: left;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f5f5fb;
+        }
+
+        .amount {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .credit {
+            color: green;
+        }
+
+        .debit {
+            color: #d32f2f;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        .error {
+            text-align: center;
+            color: red;
+            margin: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 7px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>VBS</h1>
+    <h2>MINI STATEMENT</h2>
+
+    <div class="details">
+        <p>Virtual Banking System</p>
+        <p>Customer ID: <span id="userId">-</span></p>
+        <p>Showing Latest 10 Transactions</p>
+    </div>
+
+    <p id="error" class="error"></p>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>Transaction ID</th>
+                <th>Description</th>
+                <th>Amount</th>
+                <th>Available Balance</th>
+                <th>Date</th>
+            </tr>
+            </thead>
+
+            <tbody id="transactionTable">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <p id="emptyMessage" class="empty"></p>
+
+    <button onclick="window.print()">
+        Print Mini Statement
+    </button>
+
+    <button onclick="window.location.href='dashboard.html'">
+        Back to Dashboard
+    </button>
+
+</div>
+
+<script>
+
+    const API_URL = "http://localhost:8081";
+
+    async function loadMiniStatement() {
+
+        const userId = localStorage.getItem("userId");
+
+        const table = document.getElementById("transactionTable");
+        const error = document.getElementById("error");
+        const emptyMessage = document.getElementById("emptyMessage");
+
+        if (!userId) {
+            error.textContent = "Please login again.";
+            return;
+        }
+
+        document.getElementById("userId").textContent = userId;
+
+        try {
+
+            const response = await fetch(
+                API_URL + "/mini-statement/" + encodeURIComponent(userId)
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load transactions.");
+            }
+
+            const transactions = await response.json();
+
+            table.innerHTML = "";
+
+            if (transactions.length === 0) {
+                emptyMessage.textContent = "No transactions found.";
+                return;
+            }
+
+            emptyMessage.textContent = "";
+
+            transactions.forEach(function(t) {
+
+                const row = document.createElement("tr");
+
+                const idCell = document.createElement("td");
+                idCell.textContent = t.id;
+
+                const descriptionCell = document.createElement("td");
+                descriptionCell.textContent = t.description;
+
+                const amountCell = document.createElement("td");
+
+                const description = (t.description || "").toLowerCase();
+
+                const isCredit =
+                    description.includes("deposit") ||
+                    description.includes("received from");
+
+                amountCell.textContent =
+                    (isCredit ? "+ " : "- ") +
+                    "\u20B9 " +
+                    Number(t.amount).toFixed(2);
+
+                amountCell.className =
+                    isCredit ? "amount credit" : "amount debit";
+
+                const balanceCell = document.createElement("td");
+
+                balanceCell.textContent =
+                    "\u20B9 " + Number(t.currBalance).toFixed(2);
+
+                const dateCell = document.createElement("td");
+
+                let transactionDate = t.date;
+
+                if (Array.isArray(transactionDate)) {
+
+                    transactionDate = new Date(
+                        transactionDate[0],
+                        transactionDate[1] - 1,
+                        transactionDate[2],
+                        transactionDate[3] || 0,
+                        transactionDate[4] || 0,
+                        transactionDate[5] || 0
+                    );
+
+                } else {
+
+                    transactionDate = new Date(transactionDate);
+
+                }
+
+                dateCell.textContent =
+                    isNaN(transactionDate.getTime())
+                        ? "Not available"
+                        : transactionDate.toLocaleString();
+
+                row.appendChild(idCell);
+                row.appendChild(descriptionCell);
+                row.appendChild(amountCell);
+                row.appendChild(balanceCell);
+                row.appendChild(dateCell);
+
+                table.appendChild(row);
+
+            });
+
+        }
+        catch (e) {
+
+            error.textContent = e.message;
+
+        }
+    }
+
+    loadMiniStatement();
+
+</script>
+
+</body>
+</html>

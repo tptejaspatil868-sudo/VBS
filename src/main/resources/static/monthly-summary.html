@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Monthly Transaction Summary - VBS</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef1f8;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #5149bd;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .month-box {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .card {
+            padding: 20px;
+            border-radius: 10px;
+            background: #f3f3fb;
+            text-align: center;
+        }
+
+        .card h3 {
+            margin: 5px;
+            color: #555;
+            font-size: 16px;
+        }
+
+        .card p {
+            font-size: 23px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .green {
+            color: green;
+        }
+
+        .red {
+            color: #d32f2f;
+        }
+
+        .blue {
+            color: #5149bd;
+        }
+
+        .chart {
+            margin-top: 30px;
+        }
+
+        .bar-row {
+            margin: 18px 0;
+        }
+
+        .bar-label {
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .bar-background {
+            height: 22px;
+            background: #e5e5e5;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            background: #5149bd;
+        }
+
+        .count {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 20px;
+            background: #5149bd;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #39328f;
+        }
+
+        #error {
+            text-align: center;
+            color: red;
+        }
+
+        @media(max-width: 550px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>VBS</h1>
+    <h2 class="subtitle">Monthly Transaction Summary</h2>
+
+    <div class="month-box">
+        <label for="monthPicker">Select Month: </label>
+        <input type="month" id="monthPicker">
+    </div>
+
+    <p id="error"></p>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Deposits</h3>
+            <p class="green" id="deposits">₹ 0.00</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Withdrawals</h3>
+            <p class="red" id="withdrawals">₹ 0.00</p>
+        </div>
+
+        <div class="card">
+            <h3>Money Sent</h3>
+            <p class="blue" id="sent">₹ 0.00</p>
+        </div>
+
+        <div class="card">
+            <h3>Money Received</h3>
+            <p class="green" id="received">₹ 0.00</p>
+        </div>
+
+    </div>
+
+    <div class="chart">
+
+        <h2>Transaction Overview</h2>
+
+        <div class="bar-row">
+            <div class="bar-label">Deposits</div>
+            <div class="bar-background">
+                <div class="bar" id="depositBar"></div>
+            </div>
+        </div>
+
+        <div class="bar-row">
+            <div class="bar-label">Withdrawals</div>
+            <div class="bar-background">
+                <div class="bar" id="withdrawalBar"></div>
+            </div>
+        </div>
+
+        <div class="bar-row">
+            <div class="bar-label">Money Sent</div>
+            <div class="bar-background">
+                <div class="bar" id="sentBar"></div>
+            </div>
+        </div>
+
+        <div class="bar-row">
+            <div class="bar-label">Money Received</div>
+            <div class="bar-background">
+                <div class="bar" id="receivedBar"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="count">
+        Total Transactions: <span id="count">0</span>
+    </div>
+
+    <button onclick="history.back()">Back to Dashboard</button>
+
+</div>
+
+<script>
+
+    const API_URL = "http://localhost:8081";
+
+    const userId = localStorage.getItem("userId");
+
+    const monthPicker = document.getElementById("monthPicker");
+
+    function formatAmount(amount) {
+
+        return "\u20B9 " + Number(amount).toLocaleString(
+            "en-IN",
+            {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }
+        );
+    }
+
+    async function loadSummary() {
+
+        const error = document.getElementById("error");
+
+        error.textContent = "";
+
+        if (!userId) {
+            error.textContent = "Please login again.";
+            return;
+        }
+
+        if (!monthPicker.value) {
+            error.textContent = "Please select a month.";
+            return;
+        }
+
+        const parts = monthPicker.value.split("-");
+
+        const year = parts[0];
+        const month = parts[1];
+
+        try {
+
+            const response = await fetch(
+                API_URL + "/monthly-summary/" + userId +
+                "?month=" + month + "&year=" + year
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load monthly summary.");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("deposits").textContent =
+                formatAmount(data.totalDeposits);
+
+            document.getElementById("withdrawals").textContent =
+                formatAmount(data.totalWithdrawals);
+
+            document.getElementById("sent").textContent =
+                formatAmount(data.totalSent);
+
+            document.getElementById("received").textContent =
+                formatAmount(data.totalReceived);
+
+            document.getElementById("count").textContent =
+                data.transactionCount;
+
+            updateBars(data);
+
+        }
+        catch (e) {
+            error.textContent = e.message;
+        }
+    }
+
+    function updateBars(data) {
+
+        const values = [
+            Number(data.totalDeposits),
+            Number(data.totalWithdrawals),
+            Number(data.totalSent),
+            Number(data.totalReceived)
+        ];
+
+        const maxValue = Math.max(...values, 1);
+
+        document.getElementById("depositBar").style.width =
+            (values[0] / maxValue * 100) + "%";
+
+        document.getElementById("withdrawalBar").style.width =
+            (values[1] / maxValue * 100) + "%";
+
+        document.getElementById("sentBar").style.width =
+            (values[2] / maxValue * 100) + "%";
+
+        document.getElementById("receivedBar").style.width =
+            (values[3] / maxValue * 100) + "%";
+    }
+
+    const today = new Date();
+
+    const currentMonth =
+        today.getFullYear() + "-" +
+        String(today.getMonth() + 1).padStart(2, "0");
+
+    monthPicker.value = currentMonth;
+
+    monthPicker.addEventListener("change", loadSummary);
+
+    loadSummary();
+
+</script>
+
+</body>
+</html>

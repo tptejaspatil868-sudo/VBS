@@ -1,9 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Virtual Banking System - Dashboard</title>
+
     <style>
         * {
             margin: 0;
@@ -46,7 +51,6 @@
             font-size: 14px;
             opacity: 0.9;
         }
-
 
         .logout-btn {
             padding: 10px 20px;
@@ -344,26 +348,26 @@
             color: #999;
             padding: 20px;
         }
+
         .btn-action {
-    color: white;
-    font-weight: 600;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-}
+            color: white;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
 
-.btn-action:hover {
-    transform: translateY(-2px);
-}
+        .btn-action:hover {
+            transform: translateY(-2px);
+        }
 
-.btn-passbook {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-}
+        .btn-passbook {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
 
-.btn-passbook:hover {
-    box-shadow: 0 6px 18px rgba(102, 126, 234, 0.45);
-}
-
+        .btn-passbook:hover {
+            box-shadow: 0 6px 18px rgba(102, 126, 234, 0.45);
+        }
 
         @media (max-width: 600px) {
             .header {
@@ -384,7 +388,8 @@
             .transaction-amount {
                 align-self: flex-end;
             }
-            btn-action {
+
+            .btn-action {
                 color: white;
                 font-weight: 600;
                 border-radius: 8px;
@@ -394,6 +399,7 @@
             .btn-action:hover {
                 transform: translateY(-2px);
             }
+
             .btn-withdraw {
                 background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
             }
@@ -425,18 +431,20 @@
             .btn-passbook:hover {
                 box-shadow: 0 6px 18px rgba(102, 126, 234, 0.45);
             }
-
-
         }
     </style>
 </head>
+
 <body>
+
 <div class="container">
+
     <div class="header">
         <div class="header-left">
             <h1>VBS</h1>
             <p>Virtual Banking System</p>
         </div>
+
         <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
 
@@ -451,121 +459,187 @@
 
         <div class="account-balance">
             <p>Available Balance</p>
-            <div class="balance-amount">₹ <span id="balance">0.00</span></div>
+            <div class="balance-amount">
+                ₹ <span id="balance">0.00</span>
+            </div>
         </div>
 
         <div class="transaction-buttons">
-            <button class="btn btn-action btn-withdraw" onclick="openWithdrawModal()">
+
+            <button class="btn btn-action btn-withdraw"
+                    onclick="openWithdrawModal()">
                 Withdraw
             </button>
 
-            <button class="btn btn-action btn-deposit" onclick="openDepositModal()">
+            <button class="btn btn-action btn-deposit"
+                    onclick="openDepositModal()">
                 Deposit
             </button>
 
-            <button class="btn btn-action btn-transfer" onclick="openTransferModal()">
+            <button class="btn btn-action btn-transfer"
+                    onclick="openTransferModal()">
                 Transfer
             </button>
 
-            <button class="btn btn-action btn-passbook" onclick="goToPassbook()">
+            <button class="btn btn-action btn-passbook"
+                    onclick="goToPassbook()">
                 Passbook
             </button>
 
-            <button class="btn btn-action btn-passbook" onclick="openUpdateModal()">
+            <button class="btn btn-action btn-passbook"
+                    onclick="openUpdateModal()">
                 Update Profile
             </button>
 
+            <!-- CORRECTED PERSONAL INFO BUTTON -->
+            <button class="btn btn-action btn-passbook"
+                    onclick="goToPersonalInfo()">
+                Personal Info
+            </button>
+            <button type="button"
+                    class="btn btn-action btn-passbook"
+                    onclick="openMonthlySummary()">
+                Monthly Summary
+            </button>
+            <!-- MINI STATEMENT BUTTON -->
+            <button class="btn btn-action btn-passbook"
+                    onclick="openMiniStatement()">
+                Mini Statement
+            </button>
+            <!-- CUSTOMER COMPLAINTS BUTTON -->
+            <button class="btn btn-action btn-passbook"
+                    onclick="openComplaints()">
+                Customer Complaints
+            </button>
 
+            <button class="btn btn-action btn-passbook"
+                    onclick="openAccountStatement()">
+                Account Statement
+            </button>
         </div>
     </div>
 </div>
 
-
+<!-- WITHDRAW MODAL -->
 <div id="withdrawModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">Withdraw Funds</div>
+
         <form id="withdrawForm">
             <div class="form-group">
                 <label>Amount</label>
-                <input type="number" id="withdrawAmount" step="0.01" min="0" required>
+                <input type="number" id="withdrawAmount"
+                       step="0.01" min="0" required>
             </div>
 
             <div class="modal-buttons">
-                <button type="button" class="btn-modal btn-cancel" onclick="closeWithdrawModal()">Cancel</button>
-                <button type="submit" class="btn-modal btn-submit">Withdraw</button>
+                <button type="button" class="btn-modal btn-cancel"
+                        onclick="closeWithdrawModal()">Cancel</button>
+
+                <button type="submit" class="btn-modal btn-submit">
+                    Withdraw
+                </button>
             </div>
         </form>
     </div>
 </div>
 
-
+<!-- DEPOSIT MODAL -->
 <div id="depositModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">Deposit Funds</div>
+
         <form id="depositForm">
             <div class="form-group">
                 <label>Amount</label>
-                <input type="number" id="depositAmount" step="0.01" min="0" required>
+                <input type="number" id="depositAmount"
+                       step="0.01" min="0" required>
             </div>
 
             <div class="modal-buttons">
-                <button type="button" class="btn-modal btn-cancel" onclick="closeDepositModal()">Cancel</button>
-                <button type="submit" class="btn-modal btn-submit">Deposit</button>
+                <button type="button" class="btn-modal btn-cancel"
+                        onclick="closeDepositModal()">Cancel</button>
+
+                <button type="submit" class="btn-modal btn-submit">
+                    Deposit
+                </button>
             </div>
         </form>
     </div>
 </div>
+
+<!-- UPDATE PROFILE MODAL -->
 <div id="updateModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">Update Profile</div>
+
         <form id="updateForm">
             <div class="form-group">
                 <label>Field</label>
+
                 <select id="updateKey" required>
                     <option value="name">Name</option>
                     <option value="password">Password</option>
                     <option value="email">Email</option>
                 </select>
             </div>
+
             <div class="form-group">
                 <label>New Value</label>
                 <input type="text" id="updateValue" required>
             </div>
+
             <div class="modal-buttons">
-                <button type="button" class="btn-modal btn-cancel" onclick="closeUpdateModal()">Cancel</button>
-                <button type="submit" class="btn-modal btn-submit">Update</button>
+                <button type="button" class="btn-modal btn-cancel"
+                        onclick="closeUpdateModal()">Cancel</button>
+
+                <button type="submit" class="btn-modal btn-submit">
+                    Update
+                </button>
             </div>
         </form>
     </div>
 </div>
 
+<!-- TRANSFER MODAL -->
 <div id="transferModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">Transfer Funds</div>
+
         <form id="transferForm">
             <div class="form-group">
                 <label>Recipient Username</label>
                 <input type="text" id="transferUsername" required>
             </div>
+
             <div class="form-group">
                 <label>Amount</label>
-                <input type="number" id="transferAmount" step="0.01" min="0" required>
+                <input type="number" id="transferAmount"
+                       step="0.01" min="0" required>
             </div>
+
             <div class="modal-buttons">
-                <button type="button" class="btn-modal btn-cancel" onclick="closeTransferModal()">Cancel</button>
-                <button type="submit" class="btn-modal btn-submit">Send</button>
+                <button type="button" class="btn-modal btn-cancel"
+                        onclick="closeTransferModal()">Cancel</button>
+
+                <button type="submit" class="btn-modal btn-submit">
+                    Send
+                </button>
             </div>
         </form>
     </div>
 </div>
 
-
 <script>
+
     const API_URL = 'http://localhost:8081';
+
     let userId = null;
     let role = 'customer';
+
     function getUserIdFromURL() {
         const params = new URLSearchParams(window.location.search);
+
         userId = params.get('id');
         role = params.get('role') || 'customer';
 
@@ -575,23 +649,28 @@
     }
 
     async function loadDashboard() {
+
         document.getElementById('userId').textContent = userId;
 
         try {
             const res = await fetch(`${API_URL}/get-details/${userId}`);
+
+            if (!res.ok) {
+                throw new Error("Failed to load user details");
+            }
+
             const data = await res.json();
 
-            if (document.getElementById('welcomeText')) {
-                document.getElementById('welcomeText').textContent =
-                    `Welcome ${data.username}`;
-            }
+            document.getElementById('welcomeText').textContent =
+                `Welcome ${data.username}`;
 
-            if (document.getElementById('balance')) {
-                document.getElementById('balance').textContent =
-                    data.balance.toFixed(2);
-            }
-        } catch {
-            showMessage('dashMessage', 'Failed to load dashboard', 'error');
+            document.getElementById('balance').textContent =
+                Number(data.balance).toFixed(2);
+
+        } catch (error) {
+            showMessage('dashMessage',
+                'Failed to load dashboard', 'error');
+            console.error(error);
         }
     }
 
@@ -622,210 +701,345 @@
         document.getElementById('transferForm').reset();
     }
 
+    function openUpdateModal() {
+        document.getElementById('updateModal').classList.add('show');
+    }
+
+    function closeUpdateModal() {
+        document.getElementById('updateModal').classList.remove('show');
+        document.getElementById('updateForm').reset();
+    }
+
     function showMessage(elementId, message, type) {
+
         const messageEl = document.getElementById(elementId);
+
         messageEl.textContent = message;
         messageEl.className = `message ${type} show`;
+
         setTimeout(() => {
             messageEl.classList.remove('show');
         }, 3000);
     }
 
+    // WITHDRAW
     const withdrawForm = document.getElementById('withdrawForm');
+
     if (withdrawForm) {
         withdrawForm.addEventListener('submit', async (e) => {
+
             e.preventDefault();
 
             const withdrawData = {
                 id: parseInt(userId),
-                amount: parseFloat(document.getElementById('withdrawAmount').value)
+                amount: parseFloat(
+                    document.getElementById('withdrawAmount').value
+                )
             };
 
             try {
                 const response = await fetch(`${API_URL}/withdraw`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
                     body: JSON.stringify(withdrawData)
                 });
+
                 const result = await response.text();
 
                 if (result && result.toLowerCase().includes('withdrawal')) {
-                    showMessage('dashMessage', 'Withdrawal successful!', 'success');
+                    showMessage('dashMessage',
+                        'Withdrawal successful!', 'success');
+
                     closeWithdrawModal();
                     loadDashboard();
+
                 } else {
-                    showMessage('dashMessage', result || 'Withdrawal failed', 'error');
+                    showMessage('dashMessage',
+                        result || 'Withdrawal failed', 'error');
                 }
+
             } catch (error) {
-                showMessage('dashMessage', 'Error processing withdrawal', 'error');
+                showMessage('dashMessage',
+                    'Error processing withdrawal', 'error');
                 console.error(error);
             }
         });
     }
-        function openUpdateModal() {
-           document.getElementById('updateModal').classList.add('show');
-        }
 
-        function closeUpdateModal() {
-            document.getElementById('updateModal').classList.remove('show');
-            document.getElementById('updateForm').reset();
-        }
-
+    // DEPOSIT
     const depositForm = document.getElementById('depositForm');
+
     if (depositForm) {
         depositForm.addEventListener('submit', async (e) => {
+
             e.preventDefault();
 
             const depositData = {
                 id: parseInt(userId),
-                amount: parseFloat(document.getElementById('depositAmount').value)
+                amount: parseFloat(
+                    document.getElementById('depositAmount').value
+                )
             };
 
             try {
                 const response = await fetch(`${API_URL}/deposit`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
                     body: JSON.stringify(depositData)
                 });
+
                 const result = await response.text();
 
                 if (result && result.toLowerCase().includes('deposit')) {
-                    showMessage('dashMessage', 'Deposit successful!', 'success');
+                    showMessage('dashMessage',
+                        'Deposit successful!', 'success');
+
                     closeDepositModal();
                     loadDashboard();
+
                 } else {
-                    showMessage('dashMessage', result || 'Deposit failed', 'error');
+                    showMessage('dashMessage',
+                        result || 'Deposit failed', 'error');
                 }
+
             } catch (error) {
-                showMessage('dashMessage', 'Error processing deposit', 'error');
+                showMessage('dashMessage',
+                    'Error processing deposit', 'error');
                 console.error(error);
             }
         });
     }
 
+    // TRANSFER
     const transferForm = document.getElementById('transferForm');
+
     if (transferForm) {
         transferForm.addEventListener('submit', async (e) => {
+
             e.preventDefault();
 
             const transferData = {
                 id: parseInt(userId),
-                amount: parseFloat(document.getElementById('transferAmount').value),
+                amount: parseFloat(
+                    document.getElementById('transferAmount').value
+                ),
                 username: document.getElementById('transferUsername').value
             };
 
             if (!transferData.username) {
-                showMessage('dashMessage', 'Enter recipient username.', 'error');
+                showMessage('dashMessage',
+                    'Enter recipient username.', 'error');
                 return;
             }
 
             try {
                 const response = await fetch(`${API_URL}/transfer`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
                     body: JSON.stringify(transferData)
                 });
+
                 const result = await response.text();
 
-                if (response.ok && result && result.toLowerCase().includes('successfully')) {
-                    showMessage('dashMessage', 'Transfer successful!', 'success');
+                if (response.ok && result &&
+                    result.toLowerCase().includes('successfully')) {
+
+                    showMessage('dashMessage',
+                        'Transfer successful!', 'success');
+
                     closeTransferModal();
                     loadDashboard();
+
                 } else {
-                    showMessage('dashMessage', result || 'Transfer failed', 'error');
+                    showMessage('dashMessage',
+                        result || 'Transfer failed', 'error');
                 }
+
             } catch (error) {
-                showMessage('dashMessage', 'Error processing transfer', 'error');
+                showMessage('dashMessage',
+                    'Error processing transfer', 'error');
                 console.error(error);
             }
         });
     }
 
+    // LOGOUT
     function logout() {
         window.location.href = 'home.html';
     }
+
+    // VALIDATE USER
     function validateUserAccess() {
-    const storedUserId = localStorage.getItem("userId");
-    const storedRole = localStorage.getItem("role") || "customer";
 
-    const params = new URLSearchParams(window.location.search);
-    const urlUserId = params.get("id");
+        const storedUserId = localStorage.getItem("userId");
+        const storedRole = localStorage.getItem("role") || "customer";
 
+        const params = new URLSearchParams(window.location.search);
+        const urlUserId = params.get("id");
 
-    if (!storedUserId) {
-        window.location.href = "login.html";
-        return;
+        if (!storedUserId) {
+            window.location.href = "login.html";
+            return false;
+        }
+
+        if (urlUserId && urlUserId !== storedUserId) {
+            alert("Unauthorized access detected!");
+            window.location.href = "login.html";
+            return false;
+        }
+
+        userId = storedUserId;
+        role = storedRole;
+
+        window.history.replaceState(
+            {}, document.title, "dashboard.html"
+        );
+
+        return true;
     }
 
-
-    if (urlUserId && urlUserId !== storedUserId) {
-        alert("Unauthorized access detected!");
-        window.location.href = "login.html";
-        return;
-    }
-
-
-    userId = storedUserId;
-    role = storedRole;
-
-
-    window.history.replaceState({}, document.title, "dashboard.html");
-}
-
-
+    // PASSBOOK
     function goToPassbook() {
+
         window.location.href =
             `passbook.html?id=${userId}&role=${encodeURIComponent(role)}`;
     }
 
+    // PERSONAL INFO - CORRECTED
+    function goToPersonalInfo() {
 
-   window.addEventListener('DOMContentLoaded', () => {
-    validateUserAccess();
-    loadDashboard();
-});
+        if (!userId) {
+            alert("User ID not found. Please login again.");
+            window.location.href = "login.html";
+            return;
+        }
 
+        window.location.href =
+            `personal-info.html?id=${encodeURIComponent(userId)}&role=${encodeURIComponent(role)}`;
+    }
 
+    // UPDATE PROFILE
+    document.getElementById('updateForm').addEventListener('submit', async (e) => {
+
+        e.preventDefault();
+
+        const key = document.getElementById('updateKey').value;
+        const value = document.getElementById('updateValue').value;
+
+        const updateData = {
+            id: parseInt(userId),
+            key: key,
+            value: value
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/update`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(updateData)
+            });
+
+            const result = await response.text();
+
+            if (response.ok && result &&
+                result.toLowerCase().includes('successfully')) {
+
+                showMessage('dashMessage',
+                    'Profile updated successfully!', 'success');
+
+                closeUpdateModal();
+                loadDashboard();
+
+            } else {
+                showMessage('dashMessage',
+                    result || 'Update failed', 'error');
+            }
+
+        } catch (error) {
+            showMessage('dashMessage',
+                'Error updating profile', 'error');
+
+            console.error('Update error:', error);
+        }
+    });
+
+    // PAGE LOAD
+    window.addEventListener('DOMContentLoaded', () => {
+
+        if (validateUserAccess()) {
+            loadDashboard();
+        }
+    });
+
+    // CLOSE MODALS
     window.addEventListener('click', (e) => {
+
         const withdrawModal = document.getElementById('withdrawModal');
         const depositModal = document.getElementById('depositModal');
         const transferModal = document.getElementById('transferModal');
+        const updateModal = document.getElementById('updateModal');
 
-        if (e.target === withdrawModal) withdrawModal.classList.remove('show');
-        if (e.target === depositModal) depositModal.classList.remove('show');
-        if (e.target === transferModal) transferModal.classList.remove('show');
+        if (e.target === withdrawModal) {
+            closeWithdrawModal();
+        }
+
+        if (e.target === depositModal) {
+            closeDepositModal();
+        }
+
+        if (e.target === transferModal) {
+            closeTransferModal();
+        }
+
+        if (e.target === updateModal) {
+            closeUpdateModal();
+        }
     });
+    function openMonthlySummary() {
+        window.location.href = "monthly-summary.html";
+    }
 
-    document.getElementById('updateForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
+    // MINI STATEMENT
+    function openMiniStatement() {
 
-            const key = document.getElementById('updateKey').value;
-            const value = document.getElementById('updateValue').value;
+        if (!userId) {
+            alert("User ID not found. Please login again.");
+            window.location.href = "login.html";
+            return;
+        }
 
-            const updateData = {
-                id: parseInt(userId),
-                key: key,
-                value: value
-            };
+        window.location.href = "mini-statement.html";
+    }
+    // OPEN CUSTOMER COMPLAINTS
+    function openComplaints() {
 
-            try {
-                const response = await fetch(`${API_URL}/update`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(updateData)
-                });
-                const result = await response.text();
-                if (response.ok && result && result.toLowerCase().includes('successfully')) {
-                    showMessage('dashMessage', 'Profile updated successfully!', 'success');
-                    closeUpdateModal();
-                    loadDashboard();
-                } else {
-                    showMessage('dashMessage', result || 'Update failed', 'error');
-                }
-            } catch (error) {
-                showMessage('dashMessage', 'Error updating profile', 'error');
-                console.error('Update error:', error);
-            }
-        });
+        if (!userId) {
+            alert("User ID not found. Please login again.");
+            window.location.href = "login.html";
+            return;
+        }
+
+        window.location.href = "complaints.html";
+    }
+
+    function openAccountStatement() {
+
+        if (!localStorage.getItem("userId")) {
+            alert("Please login again.");
+            window.location.href = "login.html";
+            return;
+        }
+
+        window.location.href = "account-statement.html";
+    }
 
 </script>
 
